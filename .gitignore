@@ -1,0 +1,18 @@
+# Generated index
+data/
+*.db
+*.catalog.json
+
+# Source documents (copyrighted, keep out of git)
+pdfs/
+catalog/
+*.pdf
+
+# Python
+venv/
+.venv/
+__pycache__/
+*.pyc
+
+# Secrets
+.env

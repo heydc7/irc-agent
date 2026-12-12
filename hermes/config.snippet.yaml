@@ -1,0 +1,24 @@
+# Merge into /home/hermes/.hermes/config.yaml  (back it up first)
+
+mcp_servers:
+  irc:
+    command: "/opt/irc-agent/venv/bin/python"
+    args: ["-I", "/opt/irc-agent/server/irc_mcp.py"]
+    env:
+      IRC_DB: "/opt/irc-agent/data/irc.db"
+    timeout: 60
+    tools:
+      # drop render_page if your model has no vision
+      include: [find_publication, search_pages, read_pages, render_page]
+      resources: false
+      prompts: false
+
+# Discord users get ONLY the IRC tools: no terminal, file, web, browser, memory, skills, delegation
+platform_toolsets:
+  discord: [mcp-irc]
+
+# Backstops in case a tool is ever re-enabled
+terminal:
+  backend: docker
+approvals:
+  mode: manual
