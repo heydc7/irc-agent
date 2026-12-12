@@ -55,13 +55,20 @@ def find_publication(query: str) -> str:
     Shows whether the PDF is available locally. Call this first for every question."""
     con = db()
     rows = con.execute(
-        "SELECT code, title, doc_id FROM catalog WHERE catalog MATCH ? ORDER BY bm25(catalog, 5.0, 1.0) LIMIT 8",
+        "SELECT c.code, c.title, d.code AS pdf_code FROM catalog c "
+        "LEFT JOIN docs d ON d.doc_id = c.doc_id "
+        "WHERE catalog MATCH ? ORDER BY bm25(catalog, 5.0, 1.0) LIMIT 8",
         (fts_query(query),)).fetchall()
     if not rows:
         return "No catalog match. Try different keywords or search_pages across all PDFs."
-    return "\n".join(
-        f"- {r['code']}: {r['title']}  [{'PDF available' if r['doc_id'] else 'NOT downloaded'}]"
-        for r in rows)
+
+    def status(r):
+        if not r["pdf_code"]:
+            return "NOT downloaded"
+        if r["pdf_code"] != r["code"]:
+            return f"PDF available as {r['pdf_code']} (older edition than catalog; say so in the answer)"
+        return "PDF available"
+    return "\n".join(f"- {r['code']}: {r['title']}  [{status(r)}]" for r in rows)
 
 
 @mcp.tool()

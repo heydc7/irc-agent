@@ -156,6 +156,9 @@ def main():
         entry = by_key.get(key, [None])[0] if key else None
         title = entry["title"] if entry else (doc.metadata.get("title") or pdf.stem)
         code = entry["code"] if entry else (f"{key}-{pdf_year}" if key else pdf.stem)
+        if entry and pdf_year and entry["year"] and pdf_year != entry["year"]:
+            # cite the edition actually in the PDF, not the one on the sales list
+            code = f"{key}-{pdf_year}" + (f" (Part {entry['part']})" if entry["part"] else "")
         cur = con.execute(
             "INSERT INTO docs(key,code,title,file,pdf_year,catalog_year,id_method,n_pages) "
             "VALUES(?,?,?,?,?,?,?,?)",
